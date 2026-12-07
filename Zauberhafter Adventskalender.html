@@ -32,10 +32,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .scene svg{position:absolute;inset:0;width:100%;height:100%}
 .flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(260px) translateX(20px)}}
+.lang{display:inline-flex;gap:4px;padding:4px;margin-bottom:16px;border:1px solid #3a5590;border-radius:999px;background:var(--deep)}
+.lang button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:15px}
+.lang button[aria-pressed=true]{background:var(--gold);color:#162a52;font-weight:600}
 </style>
 <header class="hero">
-  <h1>Zauberhafter Adventskalender</h1>
-  <p>24 kleine Geschichten aus der Welt der Zauberer – für jeden Abend bis Heiligabend eine.</p>
+  <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">Deutsch</button><button type="button" data-l="en" aria-pressed="false">English</button></div>
+  <h1 id="h1">Zauberhafter Adventskalender</h1>
+  <p id="sub">24 kleine Geschichten aus der Welt der Zauberer – für jeden Abend bis Heiligabend eine.</p>
   <div class="scene" id="scene" aria-hidden="true">
     <svg viewBox="0 0 800 230" preserveAspectRatio="xMidYMax slice">
       <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1630"/><stop offset="1" stop-color="#22407a"/></linearGradient></defs>
@@ -78,7 +82,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <main class="cal">
   <div class="bar">
     <span id="info"></span>
-    <label class="tg"><input type="checkbox" id="all"> Alle Türchen freischalten</label>
+    <label class="tg"><input type="checkbox" id="all"> <span id="allt">Alle Türchen freischalten</span></label>
   </div>
   <div class="grid" id="grid"></div>
 </main>
@@ -103,11 +107,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 16px 40p
   <div class="body" id="db"></div>
   <div class="nav"><button id="pv">← Vorheriges</button><button id="nx">Nächstes →</button></div>
 </dialog>
-<footer>Eigene, frei erfundene Geschichten in der Zaubererwelt von J. K. Rowling – zum Vorlesen für Groß und Klein.</footer>
+<footer id="foot">Eigene, frei erfundene Geschichten in der Zaubererwelt von J. K. Rowling – zum Vorlesen für Groß und Klein.</footer>
 
 <script>
 {
-const S=[
+const DE=[
 ["Der erste Schnee",`Am Morgen des ersten Dezembers wachte Hogwarts unter einer dicken, weißen Decke auf. Die Ländereien glitzerten, als hätte jemand Feenstaub über sie gestreut, und vom Dach des Gewächshauses hingen Eiszapfen so lang wie Zauberstäbe.
 
 Hagrid stapfte schon früh zum Verbotenen Wald. Wie jedes Jahr sollte er zwölf Tannen für die Große Halle holen. Ein kleiner Erstklässler namens Elliot sah ihn vom Fenster aus und lief hinunter, die Mütze schief auf dem Kopf.
@@ -441,6 +445,347 @@ Draußen fiel Schnee auf das Schloss. Und drinnen war es warm.
 
 Frohe Weihnachten!`]
 ];
+const EN=[
+["The First Snow",`On the morning of the first of December, Hogwarts woke up under a thick white blanket. The grounds glittered as if someone had sprinkled fairy dust over them, and icicles as long as wands hung from the greenhouse roof.
+
+Hagrid was already trudging towards the Forbidden Forest. As every year, he was to fetch twelve fir trees for the Great Hall. A little first-year called Elliot saw him from the window and ran down, his hat crooked on his head.
+
+"Can I help?" he asked, out of breath.
+
+Hagrid laughed so loudly that snow tumbled from the branches. "Course you can! You make sure I don't forget a tree."
+
+Elliot counted carefully, tree by tree. At number twelve he noticed a tiny fir standing by the path, all on its own. "This one belongs too," he said.
+
+And so that year there was a thirteenth tree in the Great Hall – a very small one, right next to the first-years' table.`],
+["The Singing Armour",`As soon as Advent began, the suits of armour in the corridors started singing Christmas carols. Professor Flitwick had enchanted them, and mostly it sounded lovely – except for one suit on the third floor.
+
+It sang every song at least one note too low and far too loudly. Whenever the others began "Silent Night", it rumbled along like a troll with a cold.
+
+Hermione covered her ears. Ron grinned. "Maybe it's just having fun."
+
+Harry noticed something else: the armour's visor was stuck. He tugged at it carefully, and with a squeak it sprang open. Out fluttered a small, confused bat that had crept inside.
+
+The armour cleared its throat – a metallic clonk – and suddenly sang as clear as a bell.
+
+That evening the third floor heard the most beautiful "O Christmas Tree" in the whole castle. And the bat? It had found warm winter lodgings with Hagrid.`],
+["Molly's Jumpers",`At the Burrow, knitting needles clicked day and night. They floated above the kitchen table and worked all by themselves while Mrs Weasley cooked dinner.
+
+"Maroon for Ron," she murmured, tapping a ball of wool with her wand. "Like every year."
+
+Ginny sat on the stairs, watching. "Mum, Ron doesn't actually like maroon."
+
+Mrs Weasley stopped. "Really? He's never said anything."
+
+"Because he doesn't want to make you sad."
+
+For a moment it was quiet. Then Mrs Weasley smiled. "You know what? I'll knit him a maroon one anyway. But this time with a big orange Chudley Cannons badge on the front."
+
+On Christmas morning Ron tore open his parcel, groaned at the first corner – and then burst into cheers. He wore the jumper all through the holidays. Even to bed.`],
+["Hedwig's Winter Flight",`The snowstorm raged so fiercely that you couldn't even see the Black Lake from the Owlery. Even so, Hedwig spread her white wings as Harry tied the letter to her leg.
+
+"It's for Hagrid," he said quietly. "He's with his brother in the mountains and must be lonely. But you don't have to fly if it's too stormy."
+
+Hedwig clicked her beak indignantly, as if to say: What do you take me for?
+
+Then she was gone, a white dot in the white whirl.
+
+Harry waited three days. On the fourth morning Hedwig landed on his breakfast plate with ruffled feathers – and an enormous parcel that looked far too heavy for an owl. Inside was a hand-carved star of mountain wood and a note in scrawly writing:
+
+"Thanks for your letter. Was so happy I cried. Your Hagrid."
+
+That day Harry gave Hedwig all his bacon.`],
+["The Runaway Gingerbread",`Fred and George had promised to help with the Christmas baking. That should have made Mrs Weasley suspicious.
+
+When the gingerbread men came out of the oven, they looked perfectly normal. But as soon as they had cooled, they jumped off the tray, straightened their sugar buttons and ran off across the kitchen table.
+
+"FRED! GEORGE!"
+
+"It wasn't us!" they both shouted at once – which, of course, meant it was.
+
+The gingerbread men dashed all over the Burrow. One hid in the fireplace, two climbed the family clock, and one rode through the garden on the back of a startled gnome.
+
+In the end Ginny caught the last one with a jam jar. It wriggled a little, then waved.
+
+"I can't eat that," she said. "It waved at me."
+
+And so that year the Weasleys' Christmas tree had a very special decoration: a gingerbread man who waved to every guest from the top.`],
+["St Nicholas in Hogsmeade",`On the morning of the sixth of December, every student who had put their shoes outside the dormitory door the night before found a surprise: Chocolate Frogs, Pepper Imps and a Sugar Quill each.
+
+"Who did this?" Neville wondered, looking at his stuffed boot.
+
+In the afternoon the older students were allowed to go to Hogsmeade. Honeydukes was so full you could hardly move. Behind the counter, the owner gave an enormous yawn.
+
+"Long night?" asked Harry.
+
+"Oh, very long," said the man with a wink. "An old friend asked me to deliver a few hundred sweets. At night. To the castle. Had a long white beard, he did, and a hat with stars on it."
+
+Harry, Ron and Hermione looked at one another.
+
+At dinner Professor Dumbledore wore a hat with stars, ate sherbet lemons and acted as if he knew nothing. But a tell-tale smear of chocolate was stuck to his sleeve.`],
+["Luna's Mistletoe",`Luna Lovegood walked along the corridor hanging little sprigs on the torch brackets. Not mistletoe, as everyone thought, but something silvery and feathery.
+
+"What's that?" asked Ginny.
+
+"Nargle traps," said Luna kindly. "In winter Nargles love hiding in mistletoe. Then they pinch things and give you funny thoughts. These sprigs lure them here instead."
+
+Ginny was about to laugh, but then she remembered she had been looking for her favourite hairband for days.
+
+The next morning Luna's sprigs held: a hairband, three quills, Neville's Remembrall, a single sock and Professor Trelawney's reading glasses.
+
+"You see?" said Luna, pleased.
+
+Whether it really had been Nargles – or whether Peeves had been playing a trick and simply couldn't resist hanging up everything he'd collected – nobody ever found out. But everyone got their things back. And Ginny wore the hairband every day until Christmas.`],
+["The Great Snowball Fight",`It started quite harmlessly: Ron threw a snowball at Harry. Harry threw one back. Then Ginny threw one. And then Fred and George arrived with a bucket of enchanted snowballs.
+
+These snowballs didn't just fly straight. They looped the loop, hid behind trees and then struck from behind. One chased Ron right across the courtyard to the front door.
+
+Soon half of Hogwarts was out in the snow. Gryffindors, Hufflepuffs, Ravenclaws and even a few Slytherins romped across the lawn together. Nobody cared about house colours any more – everyone was simply white and wet and laughing.
+
+Professor McGonagall appeared at the door, lips pressed sternly together. The battle froze.
+
+Then she bent down, shaped a snowball with surprising skill and hit George right on his hat.
+
+"Five points to Gryffindor," she said drily. "For the aim. Now everyone inside – there's hot chocolate."`],
+["Neville's Christmas Star",`In Greenhouse Three stood a plant that nobody liked. It had grey leaves, drooped sadly and smelled a bit like old socks.
+
+"That one's had it," said a Hufflepuff.
+
+Neville said nothing. But from then on he went to the greenhouse every evening after dinner. He watered the plant, talked to it softly and told it about his day. Professor Sprout sometimes watched him through the misted glass and smiled.
+
+On the ninth of December Neville opened the door – and stopped dead.
+
+The plant had spread its leaves. They had turned deep red, and in the middle of each bloom sparkled a small golden light that lit up the whole room.
+
+"A Glowing Christmas Star," whispered Professor Sprout behind him. "They only flower when someone truly cares for them. I haven't seen one bloom in thirty years."
+
+The plant stood on the Gryffindor table until New Year. And it smelled of cinnamon.`],
+["Dobby's Socks",`In the Hogwarts kitchens, Dobby sat on an upturned cooking pot, knitting. His tongue poked out of the corner of his mouth in concentration.
+
+"What are you doing, Dobby?" asked Winky, another house-elf.
+
+"Dobby is knitting socks for Harry Potter, miss!" he squeaked. "Harry Potter gave Dobby a sock, and with that sock Dobby was free. So now Dobby knits Harry Potter socks every year. Lots of socks!"
+
+The socks looked unusual. One was green with little broomsticks on it. Another was red with golden Snitches. A third had so many colours it made you dizzy.
+
+"They don't match at all," said Winky.
+
+Dobby beamed. "Exactly! Dobby thinks socks shouldn't have to match. Every sock may be just as it likes."
+
+On Christmas morning Harry found a parcel with seven single, completely different socks. He put on the one with Snitches and the one with broomsticks. They were the warmest socks he had ever worn.`],
+["The Library at Night",`Hermione had been given permission to stay in the library after dark. She was looking for a book about winter constellations for Astronomy.
+
+At night the library was quite different. The books rustled in their sleep. Some snored softly. A thick volume on dragons puffed little clouds of smoke.
+
+On the very top shelf Hermione found a slim silver book. When she opened it, the stars lifted off the pages and floated into the air. Soon the whole library twinkled like a night sky. The Plough drifted over the shelves; Orion stood beside the reading table.
+
+"Oh!" whispered Hermione.
+
+Someone cleared their throat behind her. Madam Pince, the strict librarian, stood there in her dressing gown. Hermione expected a telling-off.
+
+Instead Madam Pince sat down beside her and looked up. "I found this book," she said quietly, "forty years ago, as a student. Ever since, I come here one night every December, just to open it."
+
+They sat together under the stars for a whole hour.`],
+["Skating on the Lake",`The Black Lake was frozen so hard that Professor Dumbledore declared it open for skating. With a flick of his wand he turned old shoes into ice skates.
+
+Ron fell over roughly every five seconds. Hermione skated careful circles. Harry discovered that skating was a bit like flying, only lower.
+
+Suddenly something knocked beneath the ice.
+
+Everyone froze. Under the smooth, dark surface, something large was moving. A tentacle appeared – then a second – and gently tapped from below at the spot where Ron was sitting.
+
+"The Giant Squid!" squeaked Ron.
+
+But the squid meant no harm. It slowly slid one arm along beneath the ice, and the students realised: it was drawing something. With the glowing shimmer of its suckers it painted a big picture into the ice from below – a Christmas tree with candles.
+
+The students applauded. And for the rest of the afternoon they skated around the glowing tree while the squid blew contented bubbles beneath them.`],
+["The Vanished Candles",`On the thirteenth of December, the floating candles of the Great Hall had vanished. All one thousand of them.
+
+At breakfast it was so dark that Seamus dunked his toast in Neville's pumpkin juice.
+
+"Peeves!" growled Filch.
+
+Sure enough, a giggle came from somewhere. Harry, Ron and Hermione went searching. They didn't find a single candle – not in the dungeons, not in the towers.
+
+Until Luna took them to a window and pointed outside. "Look."
+
+Out in the snow, along the path from the castle down to Hagrid's hut, a thousand candles floated in two long rows. They formed a glowing trail through the darkness of the winter morning.
+
+Peeves hovered beside them, looking a little embarrassed for the very first time. "The shortest day's nearly here," he muttered. "And Hagrid has to walk up to the castle in the dark every morning."
+
+Nobody scolded him. Dumbledore left the candles outside for a whole week. And Hagrid said he'd never had such a lovely walk to work.`],
+["Rock Cakes at Hagrid's",`Hagrid's hut was warm and smelled of wood and tea. Fang lay in front of the fire, drooling happily on Ron's knee.
+
+"Made some biscuits," Hagrid announced proudly, putting a plate on the table. "Christmas rock cakes. With cinnamon."
+
+Harry, Ron and Hermione exchanged looks. Hagrid's rock cakes were famous. Famous for nearly breaking your teeth.
+
+Bravely, each of them took one. Ron knocked his on the table. It sounded like a hammer.
+
+But then Hermione had an idea. She whispered a charm and tapped her teacup with her wand. She dipped her rock cake in – and it turned soft and warm and smelled wonderful.
+
+"Hagrid," she said, "these are delicious!"
+
+Hagrid beamed so widely that his eyes almost disappeared behind his beard. "Really? Tried a new recipe!"
+
+Nobody ever told him the trick. But from then on everyone dunked their cakes in their tea. And Hagrid told everyone that his Christmas baking was the best in all of Scotland.`],
+["Pigwidgeon Gets Lost",`Pigwidgeon was a very small owl with a very large amount of enthusiasm. When Ron gave him a Christmas card for Hermione's parents, he shot off like a feathered tennis ball.
+
+Unfortunately, he forgot the address on the way.
+
+Late in the evening he landed, exhausted, on a windowsill somewhere in London. Inside sat a girl called Mia, making straw stars. She opened the window and took the shivering owl inside.
+
+"You're freezing," she said, wrapping him in a woollen scarf.
+
+Pigwidgeon warmed up, drank water from an egg cup and then hopped excitedly across the table. Mia read the card. "The Grangers? They live two streets away! They're our dentists!"
+
+The next morning Mia delivered the card herself, with Pigwidgeon on her shoulder. Mrs Granger was very surprised – and very touched.
+
+Mia never found out where the owl came from. But every Christmas since, she has found a little feather and a Chocolate Frog on her windowsill.`],
+["Mr Weasley's Fairy Lights",`Mr Weasley had bought a string of fairy lights at a Muggle jumble sale and was beside himself with joy.
+
+"Molly, look! Little lamps, with no magic at all! You just put this thing into the wall, and then…"
+
+The problem was: there wasn't a single plug socket at the Burrow.
+
+Mr Weasley was not discouraged. He tried to make the lights glow with a lighting charm. They turned blue and squeaked. He tried a warming charm. They got hot and smelled of burnt toast.
+
+Finally Harry sat down next to him. "Mr Weasley, you need electricity. Or batteries."
+
+"Batteries!" cried Mr Weasley reverently. "What are batteries?"
+
+Harry explained as best he could. Mr Weasley wrote it all down in a little notebook.
+
+In the end he hung up the lights anyway, without any electricity. Then Ginny floated a tiny firefly glow into each bulb. They were the most beautiful, most peculiar fairy lights in the world, and Mr Weasley talked about them for years afterwards.`],
+["Crookshanks and the Ribbon",`Hermione had spent the whole afternoon wrapping presents. On the common-room rug lay books, quills and a box of Sugar Quills, all wrapped in pretty paper.
+
+Then she left the room for five minutes.
+
+When she came back, Crookshanks, her big ginger cat, was in the middle of a whirl of golden ribbon. He had tangled himself up so thoroughly that he looked like a living Christmas parcel. Only his squashed face still peeked out, very dignified.
+
+"Crookshanks!"
+
+Crookshanks mewed and tried to look as if it had all been on purpose.
+
+Ron rolled about laughing on the sofa. "You could give him away just like that!"
+
+Hermione patiently unwrapped the cat. As she did, she found something shiny between his paws: her favourite earring, which she had been missing for weeks. Crookshanks must have found it under the sofa.
+
+"All right," she sighed, scratching him behind the ears. "You're still the best present."`],
+["Butterbeer at the Three Broomsticks",`It was snowing so thickly that you could barely see your hand in front of your face when Harry, Ron and Hermione pushed open the door of the Three Broomsticks. Inside it was warm and noisy and smelled of cinnamon and caramel.
+
+Madam Rosmerta set three foaming tankards of Butterbeer in front of them. "On the house today," she said. "Christmas surprise."
+
+In the corner sat an old wizard, alone, with an empty glass. He looked tired and a little sad.
+
+Hermione nudged Harry. Harry nodded. Ron sighed, but he nodded too.
+
+They took their tankards and sat down with the old man. At first he said little. Then he told them about Quidditch as it was played sixty years ago – with brooms that refused to steer and a Snitch that once flew all the way to France.
+
+They laughed all afternoon.
+
+As they left, the old man pressed a bronze coin into each of their hands. "For luck," he said. Only outside did they see that each coin bore a tiny broomstick that moved.`],
+["Nick's Christmas Tale",`In the evening the first-years gathered in front of the common-room fire. Nearly Headless Nick floated over and straightened his head.
+
+"Shall I tell you what Christmas was like five hundred years ago?"
+
+Everyone nodded.
+
+"Back then," Nick began, "there were no crackers and no Chocolate Frogs. But there was music! Every night in December minstrels played in the Great Hall. And there was a game: whoever found the bean in the Christmas cake became king of the castle for one evening."
+
+"Did you ever find the bean?" asked a girl.
+
+Nick smiled, and his face grew very soft. "Once. In the year 1478. I was king for a night and ordered that everyone had to dance – even the stern caretaker."
+
+He hovered silently in front of the fire for a moment.
+
+"Christmas," he said at last, "is the only thing that hasn't changed in five hundred years. People sitting together and telling each other stories. Just like us now."
+
+That night all the first-years dreamed of minstrels and beans in cakes.`],
+["A Present for Filch",`Argus Filch, the caretaker, never got Christmas presents. Everyone at Hogwarts knew that. And most thought he didn't deserve any.
+
+But Ginny had seen Filch wrap Mrs Norris in his coat one icy morning because she was cold. And how he spoke softly to her, as if she were the most important thing in the world.
+
+"We're giving him something," Ginny decided.
+
+Neville knitted a little blanket for Mrs Norris. Luna painted a picture of her. Harry and Ron chipped in for a jar of cat treats from Hogsmeade.
+
+In the morning Filch found the parcel outside his door. He looked around suspiciously, sniffed it, shook it. Then he opened it.
+
+For a long time he just stood there.
+
+All that day Filch didn't hand out a single detention. He didn't even shout when Peeves conjured snow into the Entrance Hall.
+
+And Mrs Norris lay on her new blanket in front of the fire, purring so loudly you could hear it on the second floor.`],
+["The Longest Night",`On the twenty-first of December, the longest night of the year, the students climbed the Astronomy Tower with Professor Sinistra.
+
+It was bitterly cold. Their breath rose in little clouds, and everyone wore thick scarves in their house colours.
+
+"Tonight," said Professor Sinistra, "the darkness is at its greatest. From tomorrow the days grow longer again. The old wizards celebrated this night because they knew: the light always comes back."
+
+She asked each of them to light a candle – without a wand, just with a match, the way Muggles do.
+
+Ron needed seven tries. Neville almost burned his fingers. But at last twenty little flames were burning on the tower, flickering in the wind.
+
+Above them the stars sparkled brighter than ever. A shooting star streaked across the sky, then another and another.
+
+"Make a wish," whispered Hermione.
+
+Nobody told what they wished for. But as they went down the stairs, everyone was smiling.`],
+["Teddy's Colourful Hair",`Many years later, little Teddy Lupin sat at Harry's kitchen table, baking biscuits.
+
+Teddy was a Metamorphmagus. When he was happy, his hair turned bright pink. When he concentrated, it turned blue. And when he nibbled icing, it glowed in every colour at once.
+
+"Uncle Harry, look!" he cried, screwing up his eyes. His hair turned green like a fir tree.
+
+Then he began colouring little strands red, gold and silver – like baubles. Finally he made the very tip bright yellow, like a star.
+
+Harry laughed so hard he wiped flour across his face. "You're the most beautiful Christmas tree I've ever seen."
+
+Teddy grinned. "You know what? I'll stay like this until Christmas Eve."
+
+He didn't quite manage that long. But in the evening, when Ginny switched off the light and only the candles were burning, Teddy let his hair sparkle in every colour one more time.
+
+Harry thought of Teddy's parents. And he knew they would have been just as delighted.`],
+["In the House-Elves' Kitchen",`On the evening before Christmas Eve, the Hogwarts kitchens were in the busiest bustle of the year.
+
+A hundred house-elves ran back and forth between stoves and tables. Turkeys sizzled, puddings steamed and mountains of roast potatoes grew ever higher. One elf stirred three pots at once; another balanced twelve cakes on its head.
+
+Harry, Ron and Hermione had tickled the pear in the painting to get in and help.
+
+"No, no, no!" squeaked an elf in horror. "Students mustn't work!"
+
+"But we want to," said Hermione firmly.
+
+In the end they were allowed to decorate biscuits. Ron's snowmen looked like potatoes in hats. Harry's stars had too many points. Hermione's were perfect.
+
+The elves thought they were all beautiful and put them on a special golden plate.
+
+As the three crept back to the tower late at night, pockets full of biscuits, Ron said, "You know, I think the elves love Christmas even more than we do."
+
+"Because they make it for everyone," said Hermione quietly.`],
+["Christmas Eve at Hogwarts",`At last it was Christmas Eve.
+
+The Great Hall looked like a dream. The thirteen fir trees sparkled with a thousand lights. Enchanted snow drifted down from the ceiling, warm and dry and smelling of vanilla. The suits of armour sang – all in tune. And on the first-years' table glowed Neville's Christmas Star.
+
+At the long tables sat everyone who had stayed for the holidays: students from all four houses, the teachers, Hagrid in a far-too-tight dress suit, and even Filch with Mrs Norris on his lap.
+
+Dumbledore rose. He wore a hat embroidered with flowers. "My dears," he said, "I shan't make a long speech. Only this: the most precious gift this year is sitting to your left and to your right."
+
+Then the wizard crackers went off. Out flew mice, admirals' hats and a live canary.
+
+Harry looked around – Ron with gravy on his chin, Hermione laughing, Hagrid wiping his eyes. He thought of the Christmases before Hogwarts, and of how much everything had changed.
+
+Outside, snow fell on the castle. And inside it was warm.
+
+Merry Christmas!`]
+];
+const T={
+de:{title:'Zauberhafter Adventskalender',h1:'Zauberhafter Adventskalender',sub:'24 kleine Geschichten aus der Welt der Zauberer – für jeden Abend bis Heiligabend eine.',all:'Alle Türchen freischalten',foot:'Eigene, frei erfundene Geschichten in der Zaubererwelt von J. K. Rowling – zum Vorlesen für Groß und Klein.',open:'Öffnen',shut:'Noch zu',door:'Türchen',locked:' (noch verschlossen)',date:n=>`${n}. Dezember`,left:(d,l)=>`Heute ist der ${d}. Dezember – noch ${l} ${l===1?'Tag':'Tage'} bis Heiligabend.`,xmas:'Frohe Weihnachten!',off:'Die Türchen öffnen sich im Dezember, eines pro Tag.',prev:'← Vorheriges',next:'Nächstes →',close:'Schließen'},
+en:{title:'Magical Advent Calendar',h1:'Magical Advent Calendar',sub:'24 little stories from the wizarding world – one for every evening until Christmas Eve.',all:'Unlock all doors',foot:'Original, made-up stories set in J. K. Rowling\'s wizarding world – for reading aloud to young and old.',open:'Open',shut:'Not yet',door:'Door',locked:' (still locked)',date:n=>`${n} December`,left:(d,l)=>`Today is ${d} December – ${l} ${l===1?'day':'days'} to go until Christmas Eve.`,xmas:'Merry Christmas!',off:'The doors open in December, one per day.',prev:'← Previous',next:'Next →',close:'Close'}
+};
+let lang='de';
+try{const s=localStorage.getItem('adv-lang');if(s==='en'||s==='de')lang=s}catch(e){}
+const S=()=>lang==='en'?EN:DE;
 const ORDER=[7,19,3,14,22,10,1,17,12,5,24,9,20,2,15,11,6,23,18,4,13,21,8,16];
 const g=document.getElementById('grid'),info=document.getElementById('info'),all=document.getElementById('all');
 const dlg=document.getElementById('dlg');
@@ -450,16 +795,27 @@ all.checked=force;
 const now=new Date(),m=now.getMonth(),y=now.getFullYear(),day=now.getDate();
 const avail=n=>force||(m===11&&n<=day)||(m===0)||(y>2026&&m>0&&m<11&&false);
 function save(){try{localStorage.setItem('adv-open',JSON.stringify(opened));localStorage.setItem('adv-all',force?'1':'0')}catch(e){}}
+function applyLang(){
+  const L=T[lang];
+  document.documentElement.lang=lang;document.title=L.title;
+  for(const k of ['h1','sub','foot'])document.getElementById(k).textContent=L[k];
+  document.getElementById('allt').textContent=L.all;
+  document.getElementById('pv').textContent=L.prev;
+  document.getElementById('nx').textContent=L.next;
+  document.getElementById('cl').setAttribute('aria-label',L.close);
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+}
 function render(){
-  if(m===11){const left=24-day;info.textContent=left>0?`Heute ist der ${day}. Dezember – noch ${left} ${left===1?'Tag':'Tage'} bis Heiligabend.`:'Frohe Weihnachten!'}
-  else info.textContent='Die Türchen öffnen sich im Dezember, eines pro Tag.';
+  const L=T[lang];
+  if(m===11){const left=24-day;info.textContent=left>0?L.left(day,left):L.xmas}
+  else info.textContent=L.off;
   g.innerHTML=ORDER.map(n=>{const ok=avail(n),op=opened[n],td=m===11&&n===day;
-    return `<button class="d${n===24?' big':''}${op?' open':''}${td&&!op?' today':''}" data-n="${n}" ${ok?'':'disabled'} aria-label="Türchen ${n}${ok?'':' (noch verschlossen)'}"><span class="n">${n}</span><span class="t">${op?S[n-1][0]:ok?'Öffnen':'<span class=lock>Noch zu</span>'}</span></button>`}).join('');
+    return `<button class="d${n===24?' big':''}${op?' open':''}${td&&!op?' today':''}" data-n="${n}" ${ok?'':'disabled'} aria-label="${L.door} ${n}${ok?'':L.locked}"><span class="n">${n}</span><span class="t">${op?S()[n-1][0]:ok?L.open:'<span class=lock>'+L.shut+'</span>'}</span></button>`}).join('');
 }
 function show(n){
   cur=n;opened[n]=1;save();
-  const [t,s]=S[n-1];
-  document.getElementById('dk').textContent=`${n}. Dezember`;
+  const [t,s]=S()[n-1];
+  document.getElementById('dk').textContent=T[lang].date(n);
   document.getElementById('dt').textContent=t;
   const b=document.getElementById('db');b.innerHTML='';
   s.split('\n\n').forEach(p=>{const e=document.createElement('p');e.textContent=p;b.appendChild(e)});
@@ -476,6 +832,8 @@ document.getElementById('nx').onclick=()=>show(cur+1);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.addEventListener('keydown',e=>{if(!dlg.open)return;if(e.key==='ArrowLeft'&&!document.getElementById('pv').disabled)show(cur-1);if(e.key==='ArrowRight'&&!document.getElementById('nx').disabled)show(cur+1)});
 all.onchange=()=>{force=all.checked;save();render()};
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('adv-lang',lang)}catch(e){}applyLang();render();if(dlg.open)show(cur)}));
+applyLang();
 const sc=document.getElementById('scene');
 for(let i=0;i<40;i++){const f=document.createElement('span');f.className='flake';const s=2+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${5+Math.random()*7}s;animation-delay:-${Math.random()*10}s`;sc.appendChild(f)}
 render();
